@@ -586,13 +586,22 @@ function applyChannelSales(rows) {
   }
 }
 
+// 쿠팡 전용 리스팅은 상품명에 "N개"가 붙어 있어도 RAW의 단품판매수량 필드 자체가
+// 이미 실제 판매 개수 기준으로 집계돼 있어, 아래 배수 로직을 적용하면 수량이 중복 계산된다.
+// (2026-09-15 확인: "[쿠팡용] 덴라이프 텀블러 발포 세정제 X 2개" — SMS 실측 264개인데
+//  배수(×2) 적용 후 대시보드에 302개로 표시되는 오차를 RAW 재계산으로 확인 후 특정함.
+//  품목코드 120826/120827/120253/120252/116727/117925/118744 등 "[쿠팡용...]" 접두 SKU가 해당.)
+const MULTIPACK_SKIP_TEST = /쿠팡용/;
+
 // N개 묶음 품목 파싱: "슬라이딩 지퍼백 Medium 4개" → {base:"슬라이딩 지퍼백 Medium", mult:4}
 function parseMultiPack(rawName) {
-  const name = String(rawName||'').replace(/^덴라이프\s*/,'').replace(/^\[쿠팡용\]\s*/,'').trim();
-  const m = name.match(/[\sXx×]*(\d+)개\s*$/);
+  const raw = String(rawName||'');
+  const name = raw.replace(/^덴라이프\s*/,'').replace(/^\[쿠팡용[^\]]*\]\s*/,'').trim();
+  const m = name.match(/[\sXx×,]*(\d+)개\s*$/);
   if (m) {
     const mult = parseInt(m[1], 10);
-    const base = name.slice(0, m.index).trim();
+    const base = name.slice(0, m.index).trim().replace(/,\s*$/, '');
+    if (MULTIPACK_SKIP_TEST.test(raw)) return { base, mult: 1 };
     return { base, mult };
   }
   return { base: name, mult: 1 };
@@ -727,5 +736,8 @@ async function loadAndRender() {
 
 loadAndRender();
 </script>
+</body>
+</html>
+
 </body>
 </html>

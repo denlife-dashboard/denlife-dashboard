@@ -101,6 +101,68 @@ tr:hover td{background:rgba(0,102,204,0.025);}
 .divider-section{border:none;border-top:1px solid var(--hairline);margin:0;}
 @media (max-width: 1024px) {.kpi-row{grid-template-columns:repeat(3,1fr);}.g3{grid-template-columns:1fr 1fr;}}
 @media (max-width: 700px) {.g2,.g3{grid-template-columns:1fr;}.kpi-row{grid-template-columns:1fr 1fr;}.topbar-nav{display:none;}}
+/* ── 품목별 현황 (개선판) ── */
+.ch-pill,.seg-btn,.p-more{font-family:inherit;}
+.seg-btn{border:0;background:transparent;}
+.ch-pill:focus-visible,.seg-btn:focus-visible,.p-more:focus-visible,.p-detail summary:focus-visible{outline:2px solid var(--primary);outline-offset:2px;}
+.p-ctl-lbl{font-size:12px;font-weight:600;color:var(--ink-muted-48);margin-right:4px;}
+.p-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:12px;}
+.p-stat{background:var(--canvas);border:1px solid var(--hairline);border-radius:14px;padding:14px 16px;}
+.p-stat-l{font-size:13px;color:var(--ink-muted-48);margin-bottom:4px;}
+.p-stat-v{font-size:20px;font-weight:600;letter-spacing:-0.3px;color:var(--ink);}
+.p-stat-s{font-size:12px;color:var(--ink-muted-48);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.p-moves{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;}
+.p-move{background:var(--canvas);border:1px solid var(--hairline);border-radius:14px;padding:12px 16px;display:flex;align-items:center;gap:12px;min-width:0;}
+.p-move-ic{width:30px;height:30px;border-radius:9999px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0;}
+.p-move-ic.up{background:rgba(0,102,204,0.1);color:var(--primary);}
+.p-move-ic.down{background:rgba(224,49,49,0.1);color:var(--red);}
+.p-move-t{min-width:0;}
+.p-move-l{font-size:12px;color:var(--ink-muted-48);}
+.p-move-n{font-size:14px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.p-move-d{font-size:13px;margin-left:auto;white-space:nowrap;flex-shrink:0;}
+.p-rank-card{padding:20px 22px;margin-bottom:16px;}
+.p-head,.p-row{display:grid;grid-template-columns:28px minmax(0,1fr) 96px 132px 76px;gap:14px;align-items:center;}
+.p-head{font-size:12px;font-weight:600;color:var(--ink-muted-48);padding:0 0 8px;border-bottom:1px solid var(--hairline);}
+.p-head .r{text-align:right;}
+.p-row{padding:10px 0;border-bottom:1px solid var(--divider-soft);}
+.p-row:last-child{border-bottom:none;}
+.p-name{font-size:14px;font-weight:500;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:6px;}
+.p-bar{height:6px;border-radius:9999px;background:var(--canvas-parchment);overflow:hidden;}
+.p-bar i{display:block;height:100%;border-radius:9999px;}
+.p-spark svg{display:block;}
+.p-val{text-align:right;}
+.p-val b{display:block;font-size:14px;font-weight:600;color:var(--ink);}
+.p-val small{font-size:12px;color:var(--ink-muted-48);}
+.p-mom{text-align:right;font-size:13px;}
+.p-mom .new{color:var(--green);font-weight:600;}
+.p-mom .na{color:#c7c7cc;}
+.p-more{display:block;margin:12px auto 0;padding:7px 18px;border-radius:9999px;border:1px solid var(--hairline);background:var(--canvas);font-size:13px;font-weight:500;color:var(--primary);cursor:pointer;}
+.p-more:hover{background:rgba(0,102,204,0.05);}
+.p-more[hidden]{display:none;}
+.p-empty{padding:28px 0;text-align:center;color:var(--ink-muted-48);font-size:14px;}
+.p-detail{padding:0;}
+.p-detail summary{cursor:pointer;list-style:none;padding:16px 22px;font-size:14px;font-weight:600;color:var(--ink);display:flex;align-items:center;justify-content:space-between;}
+.p-detail summary::-webkit-details-marker{display:none;}
+.p-detail summary::after{content:'펼치기';font-size:13px;font-weight:500;color:var(--primary);}
+.p-detail[open] summary::after{content:'접기';}
+.p-detail .heat-wrap{padding:0 18px 18px;}
+.p-detail .htbl td.heat{color:var(--ink);}
+.p-detail .htbl td.peak{font-weight:700;}
+@media (max-width:900px){.p-stats{grid-template-columns:1fr 1fr;}}
+@media (max-width:700px){
+  .p-moves{grid-template-columns:1fr;}
+  .p-head{display:none;}
+  .p-row{grid-template-columns:24px minmax(0,1fr) auto;grid-template-areas:"rk main main" "rk val mom";gap:6px 10px;align-items:start;}
+  .p-row .rank{grid-area:rk;}
+  .p-main{grid-area:main;}
+  .p-val{grid-area:val;text-align:left;}
+  .p-val b{display:inline;margin-right:6px;}
+  .p-mom{grid-area:mom;}
+  .p-spark{display:none;}
+  .p-name{white-space:normal;}
+  .p-rank-card{padding:16px;}
+}
+
 </style>
 <style>@keyframes spin{to{transform:rotate(360deg);}}</style>
 </head>
@@ -171,18 +233,27 @@ tr:hover td{background:rgba(0,102,204,0.025);}
   <div class="sec-head-row"><div><div class="sec-eyebrow">PRODUCT PERFORMANCE</div><h2>품목별 판매 현황</h2></div></div>
   <div class="prod-controls">
     <div class="prod-controls-left">
-      <span style="font-size:11px;font-weight:600;color:var(--ink-muted-48);margin-right:4px;">채널</span>
+      <span class="p-ctl-lbl">채널</span>
       <div class="ch-pills" id="prod-ch-pills"></div>
     </div>
+    <div class="seg" id="prod-metric" role="group" aria-label="순위 기준">
+      <button type="button" class="seg-btn on" data-m="sales">매출 기준</button>
+      <button type="button" class="seg-btn" data-m="qty">수량 기준</button>
+    </div>
   </div>
-  <div class="callout">
-    <strong style="color:var(--ink)">읽는 법</strong> — <strong style="color:var(--ink)">채널</strong>을 선택하면 해당 채널의 품목별 월별 판매수량(1–12월)과 누계·매출이 표시됩니다. 수량은 히트맵 색상으로 강조되며, <strong style="color:var(--ink)">누계</strong> 또는 <strong style="color:var(--ink)">매출</strong> 헤더를 클릭하면 정렬 기준이 바뀝니다. 실시간 RAW 데이터 기반으로 자동 갱신됩니다.
+  <div class="p-stats" id="prod-stats"></div>
+  <div class="p-moves" id="prod-moves"></div>
+  <div class="card p-rank-card">
+    <div class="card-t" id="prod-title">품목 순위</div>
+    <div id="prod-rank"></div>
+    <button type="button" class="p-more" id="prod-more" hidden></button>
   </div>
-  <div class="card" style="padding:20px 18px;">
-    <div class="card-t" id="prod-title">전체 채널 · 1–6월 누적</div>
+  <details class="card p-detail">
+    <summary>월별 판매수량 표</summary>
     <div class="heat-wrap"><table class="htbl" id="prod-htbl"></table></div>
-  </div>
+  </details>
 </section>
+
 
 <script>
 const MO6=['1월','2월','3월','4월','5월','6월'];
@@ -448,85 +519,173 @@ const PILL_LIST_CH=[
   {key:'cm29',name:'29CM',color:'#9c36b5'},
 ];
 
+let metric='sales';   // 'sales' | 'qty'
+let showAll=false;
+const TOP_N=10;
+
+const hexA=(hex,a)=>{const n=parseInt(hex.replace('#',''),16);return 'rgba('+(n>>16&255)+','+(n>>8&255)+','+(n&255)+','+a+')';};
+const fmtWon=v=>v>=100000000?(Math.round(v/10000000)/10)+'억원':v>=10000?Math.round(v/10000).toLocaleString('ko-KR')+'만원':fmtN(v)+'원';
+const fmtMetric=(v,m)=>m==='sales'?fmtWon(v):fmtN(v)+'개';
+const escH=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+// 전월 비교 기준월: 마지막 실적월이 '지금 진행 중인 달'이면 집계가 덜 끝났으므로 그 전달을 기준으로 삼는다
+function refMonth(lm){
+  const now=new Date();
+  if(now.getFullYear()===2026 && now.getMonth()===lm-1 && lm>1) return lm-1;
+  return lm;
+}
+
+function sparkSVG(arr,n,color){
+  const w=96,h=26,p=3,vals=arr.slice(0,n),mx=Math.max(...vals,1);
+  const step=n>1?(w-2*p)/(n-1):0;
+  const pts=vals.map((v,i)=>[p+i*step,h-p-(v/mx)*(h-2*p)]);
+  const line=pts.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join(' ');
+  const last=pts[pts.length-1]||[p,h-p];
+  return '<svg width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'" aria-hidden="true">'+
+    '<polyline points="'+line+'" fill="none" stroke="'+color+'" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" opacity="0.85"/>'+
+    '<circle cx="'+last[0].toFixed(1)+'" cy="'+last[1].toFixed(1)+'" r="2.4" fill="'+color+'"/></svg>';
+}
+
+function prodRows(){
+  const data=PD[selectedChannel]||PD.all;
+  return Object.keys(data.qty).map(name=>{
+    const q=data.qty[name]||[], s=(data.sales&&data.sales[name])||[];
+    const qty12=Array.from({length:12},(_,i)=>q[i]||0);
+    const sales12=Array.from({length:12},(_,i)=>s[i]||0);
+    return {name,qty12,sales12,totalQty:qty12.reduce((a,b)=>a+b,0),totalSales:sales12.reduce((a,b)=>a+b,0)};
+  }).filter(r=>r.totalQty>0||r.totalSales>0);
+}
+const mArr=r=>metric==='sales'?r.sales12:r.qty12;
+const mTot=r=>metric==='sales'?r.totalSales:r.totalQty;
+
+function momInfo(arr,ref){
+  if(ref<2) return null;
+  const cur=arr[ref-1]||0, prev=arr[ref-2]||0;
+  if(!prev&&!cur) return {delta:0,pct:null,kind:'na'};
+  if(!prev) return {delta:cur,pct:null,kind:'new'};
+  return {delta:cur-prev,pct:Math.round((cur-prev)/prev*100),kind:'pct'};
+}
+function momHTML(mi){
+  if(!mi||mi.kind==='na') return '<span class="na">-</span>';
+  if(mi.kind==='new') return '<span class="new">신규</span>';
+  if(mi.pct===0) return '<span style="color:var(--ink-muted-48)">0%</span>';
+  return mi.pct>0?'<span class="ub">▲'+mi.pct+'%</span>':'<span class="dr">▼'+Math.abs(mi.pct)+'%</span>';
+}
+
 function buildChannelPills(){
   const pillsEl=document.getElementById('prod-ch-pills');
   pillsEl.innerHTML='';
   PILL_LIST_CH.forEach(ch=>{
-    const el=document.createElement('div');
+    const el=document.createElement('button');
+    el.type='button';
     el.className='ch-pill';
     el.textContent=ch.name;
-    el.onclick=()=>{selectedChannel=ch.key;buildChannelPills();renderProdTable();};
+    el.setAttribute('aria-pressed',ch.key===selectedChannel);
+    el.onclick=()=>{selectedChannel=ch.key;showAll=false;buildChannelPills();renderProd();};
     if(ch.key===selectedChannel){el.style.color=ch.color;el.style.borderColor=ch.color;el.style.background=ch.color+'14';el.style.fontWeight='600';}
     pillsEl.appendChild(el);
   });
 }
 
-function setSort(key){
-  if(sortKey===key){sortDir=sortDir==='desc'?'asc':'desc';}
-  else {sortKey=key; sortDir='desc';}
-  renderProdTable();
-}
+function renderProd(){
+  const chObj=PILL_LIST_CH.find(c=>c.key===selectedChannel)||PILL_LIST_CH[0];
+  const color=chObj.color, lm=activeMonths(), ref=refMonth(lm);
+  const rows=prodRows().sort((a,b)=>mTot(b)-mTot(a));
+  const unit=metric==='sales'?'매출':'판매수량';
 
-function renderProdTable(){
-  const data=PD[selectedChannel]||PD.all;
-  const chObj=PILL_LIST_CH.find(c=>c.key===selectedChannel);
-  const chName=chObj?chObj.name:'전체';
+  // 1) 요약 숫자
+  const sumQ=rows.reduce((a,r)=>a+r.totalQty,0), sumS=rows.reduce((a,r)=>a+r.totalSales,0);
+  const sumM=metric==='sales'?sumS:sumQ;
+  const top3=rows.slice(0,3).reduce((a,r)=>a+mTot(r),0);
+  const top1=rows[0];
+  document.getElementById('prod-stats').innerHTML=
+    '<div class="p-stat"><div class="p-stat-l">판매 품목</div><div class="p-stat-v">'+rows.length+'개</div><div class="p-stat-s">1–'+lm+'월 판매 기록 기준</div></div>'+
+    '<div class="p-stat"><div class="p-stat-l">총 매출</div><div class="p-stat-v">'+fmtWon(sumS)+'</div><div class="p-stat-s">'+fmtN(sumS)+'원</div></div>'+
+    '<div class="p-stat"><div class="p-stat-l">총 판매수량</div><div class="p-stat-v">'+fmtN(sumQ)+'개</div><div class="p-stat-s">묶음상품은 낱개로 환산</div></div>'+
+    '<div class="p-stat"><div class="p-stat-l">상위 3개 품목 '+unit+' 비중</div><div class="p-stat-v">'+(sumM?pct(top3,sumM):0)+'%</div><div class="p-stat-s">'+(top1?'1위 '+escH(top1.name):'-')+'</div></div>';
 
-  // 품목별 12개월 수량 + 누계 + 매출 구성
-  let rows=Object.keys(data.qty).map(name=>{
-    const qarr=(data.qty[name]||Array(12).fill(0));
-    const sarr=(data.sales[name]||Array(12).fill(0));
-    const qty12=Array.from({length:12},(_,i)=>qarr[i]||0);
-    return {
-      name,
-      qty12,
-      totalQty:qty12.reduce((a,b)=>a+b,0),
-      totalSales:sarr.reduce((a,b)=>a+(b||0),0)
+  // 2) 기준월 전월 대비 가장 크게 움직인 품목
+  const movesEl=document.getElementById('prod-moves');
+  if(ref>=2&&rows.length){
+    const withD=rows.map(r=>({r,mi:momInfo(mArr(r),ref)})).filter(x=>x.mi&&x.mi.kind!=='na');
+    const up=withD.filter(x=>x.mi.delta>0).sort((a,b)=>b.mi.delta-a.mi.delta)[0];
+    const dn=withD.filter(x=>x.mi.delta<0).sort((a,b)=>a.mi.delta-b.mi.delta)[0];
+    const lbl=ref+'월 vs '+(ref-1)+'월'+(ref<lm?' ('+lm+'월은 집계 중)':'');
+    const box=(x,dir)=>{
+      if(!x) return '<div class="p-move"><div class="p-move-ic '+dir+'">'+(dir==='up'?'▲':'▼')+'</div><div class="p-move-t"><div class="p-move-l">'+(dir==='up'?'가장 많이 늘어난 품목':'가장 많이 줄어든 품목')+' · '+lbl+'</div><div class="p-move-n" style="color:var(--ink-muted-48);font-weight:400">해당 품목 없음</div></div></div>';
+      const d=x.mi.delta, sign=d>0?'+':'−';
+      return '<div class="p-move"><div class="p-move-ic '+dir+'">'+(dir==='up'?'▲':'▼')+'</div>'+
+        '<div class="p-move-t"><div class="p-move-l">'+(dir==='up'?'가장 많이 늘어난 품목':'가장 많이 줄어든 품목')+' · '+lbl+'</div><div class="p-move-n" title="'+escH(x.r.name)+'">'+escH(x.r.name)+'</div></div>'+
+        '<div class="p-move-d"><span class="'+(d>0?'ub':'dr')+'">'+sign+fmtMetric(Math.abs(d),metric)+'</span>'+(x.mi.pct!==null?' <span style="color:var(--ink-muted-48)">('+(d>0?'+':'')+x.mi.pct+'%)</span>':'')+'</div></div>';
     };
-  }).filter(r=>r.totalQty>0||r.totalSales>0);
+    movesEl.innerHTML=box(up,'up')+box(dn,'down');
+    movesEl.style.display='';
+  } else { movesEl.innerHTML=''; movesEl.style.display='none'; }
 
-  rows.sort((a,b)=>{
-    const ka=sortKey==='qty'?a.totalQty:a.totalSales;
-    const kb=sortKey==='qty'?b.totalQty:b.totalSales;
-    return sortDir==='desc'?kb-ka:ka-kb;
-  });
-
-  document.getElementById('prod-title').textContent=chName+' 채널 · 품목별 월별 판매수량 (2026)';
-
-  const arrowQty=sortKey==='qty'?'<span class="sort-arrow">'+(sortDir==='desc'?'▼':'▲')+'</span>':'';
-  const arrowSales=sortKey==='sales'?'<span class="sort-arrow">'+(sortDir==='desc'?'▼':'▲')+'</span>':'';
-
-  let h='<thead><tr><th class="hl" style="min-width:200px;font-size:11px;">품목명</th>';
-  MO12.forEach((m,i)=>{
-    const isFuture=(totalSales[i]||0)===0;
-    h+='<th class="tr" style="font-size:11px;'+(isFuture?'color:#c7c7cc;':'')+'">'+m+'</th>';
-  });
-  h+='<th class="tr sortable'+(sortKey==='qty'?' sort-active':'')+'" onclick="setSort(\'qty\')" style="font-size:11px;">누계'+arrowQty+'</th>';
-  h+='<th class="tr sortable'+(sortKey==='sales'?' sort-active':'')+'" onclick="setSort(\'sales\')" style="font-size:11px;">매출'+arrowSales+'</th>';
-  h+='</tr></thead><tbody>';
-
-  if(rows.length===0){
-    h+='<tr><td colspan="15" class="tc" style="padding:24px;color:var(--ink-muted-48);">해당 채널에 판매 데이터가 없습니다</td></tr>';
+  // 3) 순위 리스트
+  document.getElementById('prod-title').textContent=chObj.name+' · '+unit+' 순위 (1–'+lm+'월 누계)';
+  const rankEl=document.getElementById('prod-rank'), moreBtn=document.getElementById('prod-more');
+  if(!rows.length){
+    rankEl.innerHTML='<div class="p-empty">이 채널에는 아직 판매 기록이 없습니다. 다른 채널을 선택해 보세요.</div>';
+    moreBtn.hidden=true;
+  } else {
+    const maxV=mTot(rows[0])||1, list=showAll?rows:rows.slice(0,TOP_N);
+    let h='<div class="p-head"><span></span><span>품목</span><span class="sp">월별 추이</span><span class="r">'+unit+'</span><span class="r">'+(ref>=2?ref+'월 전월비':'전월비')+'</span></div>';
+    list.forEach((r,i)=>{
+      const v=mTot(r), share=sumM?pct(v,sumM):0;
+      const rc=i===0?'r1':i===1?'r2':i===2?'r3':'rn';
+      const sub=metric==='sales'?fmtN(r.totalQty)+'개':fmtWon(r.totalSales);
+      h+='<div class="p-row">'+
+        '<span class="rank '+rc+'">'+(i+1)+'</span>'+
+        '<div class="p-main"><div class="p-name" title="'+escH(r.name)+'">'+escH(r.name)+'</div><div class="p-bar"><i style="width:'+Math.max(2,v/maxV*100).toFixed(1)+'%;background:'+color+'"></i></div></div>'+
+        '<div class="p-spark">'+sparkSVG(mArr(r),lm,color)+'</div>'+
+        '<div class="p-val"><b>'+fmtMetric(v,metric)+'</b><small>비중 '+share+'% · '+sub+'</small></div>'+
+        '<div class="p-mom">'+momHTML(momInfo(mArr(r),ref))+'</div></div>';
+    });
+    rankEl.innerHTML=h;
+    if(rows.length>TOP_N){
+      moreBtn.hidden=false;
+      moreBtn.textContent=showAll?'상위 '+TOP_N+'개만 보기':'나머지 '+(rows.length-TOP_N)+'개 품목도 보기';
+    } else moreBtn.hidden=true;
   }
 
-  rows.forEach(row=>{
-    h+='<tr><td class="hl" style="font-size:12px;">'+row.name+'</td>';
-    MO12.forEach((m,i)=>{
-      const v=row.qty12[i];
-      const isFuture=(totalSales[i]||0)===0;
-      let style='font-size:12px;';
-      if(isFuture)style+='color:#c7c7cc;';
-      h+='<td class="tr" style="'+style+'">'+(v>0?fmtN(v):(isFuture?'-':'0'))+'</td>';
+  // 4) 월별 상세 표 (품목마다 가장 많이 팔린 달이 진하게)
+  let t='<thead><tr><th class="hl" style="min-width:200px;">품목명</th>';
+  for(let i=0;i<lm;i++) t+='<th>'+MO12[i]+'</th>';
+  t+='<th>누계</th><th>매출</th></tr></thead><tbody>';
+  if(!rows.length) t+='<tr><td colspan="'+(lm+3)+'" class="tc" style="padding:24px;color:var(--ink-muted-48);">판매 기록이 없습니다</td></tr>';
+  const colTot=Array(lm).fill(0);
+  rows.forEach(r=>{
+    const vals=r.qty12.slice(0,lm), mx=Math.max(...vals,1);
+    t+='<tr><td class="hl" style="font-size:13px;">'+escH(r.name)+'</td>';
+    vals.forEach((v,i)=>{
+      colTot[i]+=v;
+      const a=v>0?(0.06+0.5*Math.sqrt(v/mx)).toFixed(2):0;
+      t+='<td class="heat'+(v===mx&&v>0?' peak':'')+'" style="font-size:13px;'+(v>0?'background:'+hexA(color,a)+';':'color:#c7c7cc;')+'">'+(v>0?fmtN(v):'0')+'</td>';
     });
-    h+='<td class="tr" style="font-size:12px;font-weight:700;color:var(--primary);">'+fmtN(row.totalQty)+'</td>';
-    h+='<td class="tr" style="font-size:12px;font-weight:600;">'+fmtN(row.totalSales)+'</td>';
-    h+='</tr>';
+    t+='<td style="font-size:13px;font-weight:700;color:var(--primary);">'+fmtN(r.totalQty)+'</td><td style="font-size:13px;font-weight:600;">'+fmtN(r.totalSales)+'</td></tr>';
   });
-  h+='</tbody>';
-  document.getElementById('prod-htbl').innerHTML=h;
+  if(rows.length){
+    t+='<tr class="total-row"><td class="hl">합계</td>'+colTot.map(v=>'<td>'+fmtN(v)+'</td>').join('')+'<td>'+fmtN(sumQ)+'</td><td>'+fmtN(sumS)+'</td></tr>';
+  }
+  document.getElementById('prod-htbl').innerHTML=t+'</tbody>';
+}
+// 예전 코드에서 호출하던 이름 유지
+function renderProdTable(){renderProd();}
+
+function buildS4(){
+  buildChannelPills();
+  document.querySelectorAll('#prod-metric .seg-btn').forEach(b=>{
+    b.onclick=()=>{
+      metric=b.dataset.m;
+      document.querySelectorAll('#prod-metric .seg-btn').forEach(x=>x.classList.toggle('on',x===b));
+      renderProd();
+    };
+  });
+  document.getElementById('prod-more').onclick=()=>{showAll=!showAll;renderProd();};
+  renderProd();
 }
 
-function buildS4(){buildChannelPills();renderProdTable();}
 
 window.addEventListener('scroll',()=>{
   const navs=document.querySelectorAll('.tnav');

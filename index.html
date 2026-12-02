@@ -141,10 +141,7 @@ tr:hover td{background:rgba(0,102,204,0.025);}
 .p-more[hidden]{display:none;}
 .p-empty{padding:28px 0;text-align:center;color:var(--ink-muted-48);font-size:14px;}
 .p-detail{padding:0;}
-.p-detail summary{cursor:pointer;list-style:none;padding:16px 22px;font-size:14px;font-weight:600;color:var(--ink);display:flex;align-items:center;justify-content:space-between;}
-.p-detail summary::-webkit-details-marker{display:none;}
-.p-detail summary::after{content:'펼치기';font-size:13px;font-weight:500;color:var(--primary);}
-.p-detail[open] summary::after{content:'접기';}
+.p-detail-t{padding:16px 22px;font-size:14px;font-weight:600;color:var(--ink);}
 .p-detail .heat-wrap{padding:0 18px 18px;}
 .p-detail .htbl td.heat{color:var(--ink);}
 .p-detail .htbl td.peak{font-weight:700;}
@@ -248,10 +245,10 @@ tr:hover td{background:rgba(0,102,204,0.025);}
     <div id="prod-rank"></div>
     <button type="button" class="p-more" id="prod-more" hidden></button>
   </div>
-  <details class="card p-detail">
-    <summary>월별 판매수량 표</summary>
+  <div class="card p-detail">
+    <div class="p-detail-t">월별 판매수량 표</div>
     <div class="heat-wrap"><table class="htbl" id="prod-htbl"></table></div>
-  </details>
+  </div>
 </section>
 
 
@@ -517,6 +514,7 @@ const PILL_LIST_CH=[
   {key:'ohouse',name:'오늘의집',color:'#1098ad'},
   {key:'kakao',name:'카카오',color:'#5c5f66'},
   {key:'cm29',name:'29CM',color:'#9c36b5'},
+  {key:'etc',name:'기타',color:'#7048b8'},
 ];
 
 let metric='sales';   // 'sales' | 'qty'
@@ -547,7 +545,8 @@ function sparkSVG(arr,n,color){
 }
 
 function prodRows(){
-  const data=PD[selectedChannel]||PD.all;
+  // 실시간 연동 전(정적 PD)에는 etc 키가 없음 → 전체로 떨어지지 않도록 빈 데이터로 처리
+  const data=PD[selectedChannel]||(selectedChannel==='all'?PD.all:{qty:{},sales:{}});
   return Object.keys(data.qty).map(name=>{
     const q=data.qty[name]||[], s=(data.sales&&data.sales[name])||[];
     const qty12=Array.from({length:12},(_,i)=>q[i]||0);
